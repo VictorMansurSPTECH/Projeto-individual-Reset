@@ -34,28 +34,21 @@ function buscarUsuariosPorIdade() {
 // Agrupa os usuários nas faixas de idade exibidas pela dashboard.
 function buscarUsuariosPorFaixaIdade() {
     var instrucaoSql = `
-        SELECT faixas.faixa_idade, COUNT(usuario.id_usuario) AS total
-        FROM (
-            SELECT 'Até 12 anos' AS faixa_idade, 1 AS ordem
-            UNION ALL SELECT '13 a 17 anos', 2
-            UNION ALL SELECT '18 a 24 anos', 3
-            UNION ALL SELECT '25 a 34 anos', 4
-            UNION ALL SELECT '35 a 44 anos', 5
-            UNION ALL SELECT '45 a 59 anos', 6
-            UNION ALL SELECT '60 anos ou mais', 7
-        ) AS faixas
-        LEFT JOIN usuario
-            ON faixas.faixa_idade = CASE
-                WHEN TIMESTAMPDIFF(YEAR, usuario.data_nascimento, CURDATE()) <= 12 THEN 'Até 12 anos'
-                WHEN TIMESTAMPDIFF(YEAR, usuario.data_nascimento, CURDATE()) <= 17 THEN '13 a 17 anos'
-                WHEN TIMESTAMPDIFF(YEAR, usuario.data_nascimento, CURDATE()) <= 24 THEN '18 a 24 anos'
-                WHEN TIMESTAMPDIFF(YEAR, usuario.data_nascimento, CURDATE()) <= 34 THEN '25 a 34 anos'
-                WHEN TIMESTAMPDIFF(YEAR, usuario.data_nascimento, CURDATE()) <= 44 THEN '35 a 44 anos'
-                WHEN TIMESTAMPDIFF(YEAR, usuario.data_nascimento, CURDATE()) <= 59 THEN '45 a 59 anos'
-                ELSE '60 anos ou mais'
-            END
-        GROUP BY faixas.faixa_idade, faixas.ordem
-        ORDER BY faixas.ordem;
+        SELECT
+            CASE
+                WHEN TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) <= 12 THEN 'ATÉ 12 ANOS'
+                WHEN TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) <= 17 THEN '13 A 17 ANOS'
+                WHEN TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) <= 24 THEN '18 A 24 ANOS'
+                WHEN TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) <= 34 THEN '25 A 34 ANOS'
+                WHEN TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) <= 44 THEN '35 A 44 ANOS'
+                WHEN TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) <= 59 THEN '45 A 59 ANOS'
+                ELSE '60 ANOS OU MAIS'
+            END AS faixa_idade,
+            COUNT(*) AS total
+        FROM usuario
+        WHERE data_nascimento IS NOT NULL
+        GROUP BY 1
+        ORDER BY MIN(TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()));
     `;
     return database.executar(instrucaoSql);
 }
@@ -67,6 +60,22 @@ function buscarUsuariosPorData() {
         FROM usuario
         GROUP BY DATE(data_cadastro), DATE_FORMAT(data_cadastro, '%d/%m/%Y')
         ORDER BY DATE(data_cadastro) ASC;
+    `;
+    return database.executar(instrucaoSql);
+}
+
+// Conta as avaliações pela experiência escolhida pelos usuários.
+function buscarAvaliacoesPorExperiencia() {
+    var instrucaoSql = `
+        SELECT experiencia, COUNT(*) AS total
+        FROM avaliacao
+        GROUP BY experiencia
+        ORDER BY CASE experiencia
+            WHEN 'Excelente' THEN 1
+            WHEN 'Boa' THEN 2
+            WHEN 'Regular' THEN 3
+            WHEN 'Ruim' THEN 4
+        END;
     `;
     return database.executar(instrucaoSql);
 }
@@ -103,6 +112,7 @@ module.exports = {
     buscarUsuariosPorIdade,
     buscarUsuariosPorFaixaIdade,
     buscarUsuariosPorData,
+    buscarAvaliacoesPorExperiencia,
     buscarTitansMaisEscolhidos,
     buscarFasesMaisEscolhidas
 };

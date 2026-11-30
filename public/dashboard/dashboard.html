@@ -256,8 +256,8 @@
                     // Gráfico de idade: faixas de idade
                     atualizarGrafico(grafico_idade, dados.graficos.usuariosPorFaixaIdade, "faixa_idade", "total");
 
-                    // Gráfico de avaliações (temporário: cadastros por data até existir a consulta de experiências)
-                    atualizarGrafico(grafico_avaliacao, dados.graficos.usuariosPorData, "data_cadastro", "total");
+                    // Gráfico de avaliações: distribuição das experiências enviadas pelos usuários
+                    atualizarGrafico(grafico_avaliacao, dados.graficos.avaliacoesPorExperiencia, "experiencia", "total");
 
                     // Gráfico de titãs escolhidos (vem do banco)
                     atualizarGrafico(grafico_escolha_titans, dados.graficos.titansMaisEscolhidos, "nome", "total");

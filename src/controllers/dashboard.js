@@ -28,6 +28,10 @@ function buscarDados(req, res) {
         })
         .then(function (resultado) {
             r.usuariosPorData = resultado;
+            return dashboardModel.buscarAvaliacoesPorExperiencia();
+        })
+        .then(function (resultado) {
+            r.avaliacoesPorExperiencia = resultado;
             return dashboardModel.buscarTitansMaisEscolhidos();
         })
         .then(function (resultado) {
@@ -49,6 +53,7 @@ function buscarDados(req, res) {
                     usuariosPorIdade: r.usuariosPorIdade,
                     usuariosPorFaixaIdade: r.usuariosPorFaixaIdade,
                     usuariosPorData: r.usuariosPorData,
+                    avaliacoesPorExperiencia: r.avaliacoesPorExperiencia,
                     titansMaisEscolhidos: r.titans,
                     fasesMaisEscolhidas: r.fases
                 }
